@@ -1,0 +1,172 @@
+/* 색·글꼴·간격 값은 css/tokens.css(design/tokens.json에서 생성)에 있다. 여기서는 이름만 쓴다 — docs/DESIGN.md
+   게임 화면·판·캐릭터. 처음 화면 지도·창·버튼은 css/home.css */
+@font-face { font-family: "Malang Title"; src: url(../fonts/malang-title.woff) format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Malang Body"; src: url(../fonts/malang-body-500.woff) format("woff"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Malang Body"; src: url(../fonts/malang-body-700.woff) format("woff"); font-weight: 700 900; font-display: swap; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font: 500 16px/1.5 var(--font-body);
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none; touch-action: manipulation;
+  padding-bottom: var(--banner-h, 0px); /* 앱 배너 자리(js/native.js) — 웹은 0 */
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.view {
+  min-height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+/* 별 */
+.stars { display: inline-flex; gap: 1px; font-size: 11px; line-height: 1; }
+.stars i { font-style: normal; color: color-mix(in srgb, var(--ink-soft) 40%, transparent); }
+.stars i.on { color: var(--gold); -webkit-text-stroke: 1px var(--gold-line); paint-order: stroke fill; }
+.win-stars .stars { font-size: 40px; gap: 6px; }
+.win-stars .stars i.on { animation: pop .4s ease-out backwards; }
+.win-stars .stars i:nth-child(2) { animation-delay: .18s; }
+.win-stars .stars i:nth-child(3) { animation-delay: .36s; }
+
+/* 스탬프는 css/home.css(창 안 입체 칸) */
+/* 도감 */
+.dex { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.friend { border: 0; background: none; padding: 4px 2px; display: grid; justify-items: center; border-radius: 14px; }
+.friend b { font-size: 13px; }
+.friend small { font-size: 10px; color: var(--ink-soft); min-height: 15px; word-break: keep-all; }
+.friend.locked .ch { filter: brightness(0); opacity: .16; }
+.friend.cheer .ch { animation: hop .45s ease-in-out 2; }
+.friend.cheer .f-idle { display: none; }
+.friend.cheer .f-happy { display: inline; }
+.note { font-size: 14px; color: var(--ink-soft); word-break: keep-all; }
+
+.links { margin-top: auto; display: flex; justify-content: center; gap: 24px; }
+/* 게임 화면 아래 「게임 방법」·「설정」: 콩 잔고와 같은 크림 알약 + 처음 화면 ?·⚙와 같은 그림
+   (시안 design_asset/mockups/game-foot/ 나, 사용자 "나>가 좋겠어" 2026-12-11). 두 버튼은 같은 모양이어야 한다 */
+.foot-btn { display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; align-self: center;
+  background: var(--key); color: var(--scene-ink); border: 2px solid #fff; box-shadow: 0 2px 0 var(--key-lip); font: 800 14px var(--font-body); }
+.foot-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.foot-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--key-lip); }
+
+/* 게임 화면 */
+.bar { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; }
+.icon { width: 48px; height: 48px; border: 0; background: none; border-radius: 14px; display: grid; place-items: center; }
+.title { text-align: center; line-height: 1.25; }
+.title h1 { display: block; margin: 0; font: 700 18px/1.25 var(--font-body, inherit); }
+.pips { display: flex; justify-content: center; gap: 5px; margin-top: 5px; }
+.level-tag { font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-top: 1px; }
+#dlg-restart { text-align: center; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pips i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-soft); opacity: .55; }
+.pips i.on { background: var(--primary); border-color: var(--primary); opacity: 1; animation: pop .34s ease-out; }
+.side { display: flex; align-items: center; gap: 8px; }
+.stat { display: grid; justify-items: end; line-height: 1.2; min-width: 56px; }
+.undo { width: 48px; height: 48px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+.undo:disabled { opacity: .4; }
+.undo:focus-visible, .tool:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+.lives { display: inline-flex; gap: 2px; font-size: 17px; }
+.lives i { font-style: normal; color: color-mix(in srgb, var(--ink-soft) 35%, transparent); }
+.lives i.on { color: var(--heart); -webkit-text-stroke: 1.5px var(--heart-line); paint-order: stroke fill; }
+
+.board {
+  --size: min(100vw - 32px, 100dvh - 330px - var(--banner-h, 0px), 488px);
+  width: var(--size); height: var(--size); margin: 0 auto; display: grid;
+  grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
+  /* 경계선 없이 카드 위에 칸이 떠 있다 — 구역은 색만으로 나눈다(대비 파스텔, 색약 흉내에서도 ΔE 8 이상) */
+  --gap: calc(var(--size) / var(--n) * .09);
+  gap: var(--gap); padding: var(--gap); box-sizing: border-box;
+  border-radius: var(--radius-board); background: var(--board);
+  box-shadow: 0 2px 0 var(--line), 0 6px 16px rgb(60 50 30 / .10);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.board .row { display: contents; }
+.cell:focus-visible { outline: 3px solid var(--mark); outline-offset: -4px; z-index: 1; }
+.cell {
+  background: var(--c); border-radius: 22%; box-shadow: inset 0 -2px 0 rgb(0 0 0 / .08);
+  display: grid; place-items: center; font-size: calc(var(--size) / var(--n) * .5); line-height: 1; min-width: 0; min-height: 0;
+  position: relative; cursor: pointer;
+}
+.cell[data-state="mark"] span, .cell[data-state="wrong"] span { font-size: .79em; font-weight: 800; } /* 1.2배(2026-11-26) */
+.cell[data-state="mark"] span { color: var(--mark); }
+.cell[data-state="wrong"] span { color: var(--wrong); font-size: .98em; -webkit-text-stroke: .14em var(--wrong-halo); paint-order: stroke fill; animation: shake .4s; }
+.cell[data-state="mark"] span { animation: pop .16s ease-out; }
+.cell[data-state="animal"] span { width: 86%; animation: pop .34s ease-out; }
+
+/* 캐릭터: 표정 세 벌 중 하나만 보인다 */
+.ch { display: block; width: 100%; height: auto; overflow: visible; }
+.ch .f-worry, .ch .f-happy, .ch .f-yawn, .ch .f-sleepy { display: none; }
+.board.oops .f-idle, .board.won .f-idle, .ch.is-worry .f-idle, .ch.is-happy .f-idle { display: none; }
+.board.oops .f-worry, .ch.is-worry .f-worry { display: inline; }
+.board.won .f-happy, .ch.is-happy .f-happy { display: inline; }
+.f-idle .eyes { transform-box: fill-box; transform-origin: center; animation: wink 3.8s var(--blink, 0s) infinite; }
+.cell.flash span { animation: blink .35s 3; }
+/* 말랑 눌림(N2) · 오잉(N3) · 하품 · 졸기 — 시간은 tokens.css motion 값 */
+.cell span { transform-origin: 50% 85%; }
+.cell.squish span { animation: squash var(--motion-squash) ease-out; }
+.cell.fresh .f-idle, .board.yawn .cell.fresh .f-yawn { display: none; }
+.cell.fresh .f-worry { display: inline; }
+.board.yawn .f-idle, .board.sleepy .f-idle { display: none; }
+.board.yawn .f-yawn { display: inline; }
+.board.sleepy .f-sleepy { display: inline; }
+.board.yawn .cell[data-state="animal"] span { animation: yawn 2.4s ease-in-out; }
+.board.sleepy .bubble { transform-box: fill-box; transform-origin: 0 50%; animation: bubble 2.6s ease-in-out var(--blink, 0s) infinite; }
+.board.sleepy .zz { animation: zz 2.6s ease-out var(--blink, 0s) infinite; }
+.board.oops .f-yawn, .board.oops .f-sleepy, .board.won .f-yawn, .board.won .f-sleepy { display: none; }
+.board.won .cell[data-state="animal"] span { animation: hop .5s ease-in-out calc(var(--order) * 70ms) 2; }
+.board.won { animation: glow 1.2s ease-out; }
+
+/* 조각 효과 (js/fx.js) */
+#fx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+#fx i { position: absolute; }
+.spark { width: 11px; height: 11px; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.confetti { width: 9px; height: 14px; border-radius: 2px; }
+
+.message { min-height: 24px; text-align: center; font-size: 14px; color: var(--ink-soft); word-break: keep-all; }
+/* 도구 줄: 둥근 버튼 + 숫자 뱃지(시안 가). 뱃지는 앱에서만 보인다 */
+.tools { position: relative; }
+.toolbar { display: flex; justify-content: center; gap: 26px; }
+.tool { position: relative; display: grid; justify-items: center; gap: 2px; border: 0; background: none; font-weight: 700; font-size: 13px; border-radius: 14px; padding: 0 2px; }
+.tool .disc {
+  /* 반짝이는 크림 원판 + 아래 턱(처음 화면 버튼과 같은 결). 아이템 그림은 원판 밖으로 살짝 튀어나온다 */
+  width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; background: radial-gradient(circle at 50% 30%, var(--key), var(--key-2) 75%);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / .07), 0 4px 0 var(--key-lip), 0 7px 12px rgb(0 0 0 / .18); display: grid; place-items: center; transition: transform .08s, box-shadow .08s;
+}
+.tool:active .disc { transform: translateY(3px); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .07), 0 1px 0 var(--key-lip); }
+.tool:disabled { opacity: .45; }
+.tool .disc img { width: 40px; height: 40px; margin-top: 0; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .18)); pointer-events: none; }
+.tool svg.item { width: 50px; height: 50px; margin-top: -4px; overflow: visible; filter: drop-shadow(0 2px 0 rgb(0 0 0 / .12)); }
+.badge {
+  /* 도구 값(콩) — 원판 오른쪽 아래에 붙는 흰 알약. 모자라면 숫자를 흐리게, 소개 판 한 번은 「무료」(2026-12-11 콩 경제) */
+  position: absolute; top: 42px; right: -12px; display: inline-flex; align-items: center; gap: 1px; height: 24px; padding: 0 7px 0 2px; border-radius: 999px;
+  background: #fff; color: var(--scene-ink); border: 2px solid var(--key-2); box-shadow: 0 2px 0 rgb(0 0 0 / .18); font: 900 13px/20px var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.badge .bean { width: 20px; height: 20px; overflow: visible; }
+.badge.short { color: var(--key-sub); background: var(--key-2); }
+.badge.free { padding: 0 8px; background: var(--go); color: var(--go-ink); border-color: #fff; }
+.bean-bal { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px 0 5px; border-radius: 999px; background: var(--key); color: var(--scene-ink);
+  border: 2px solid #fff; box-shadow: 0 2px 0 var(--key-lip); font: 900 15px var(--font-body); font-variant-numeric: tabular-nums; align-self: center; }
+.bean-bal .bean { width: 26px; height: 26px; overflow: visible; }
+.cell.because { outline: 4px solid var(--mark); outline-offset: -4px; }
+#dlg-reward { text-align: center; }
+
+.rules { padding-left: 20px; display: grid; gap: 6px; font-size: 15px; word-break: keep-all; }
+.option { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.option input { width: 22px; height: 22px; accent-color: var(--primary); }
+
+@keyframes pop { from { transform: scale(.3); } 45% { transform: scale(1.2, .84); } 72% { transform: scale(.94, 1.08); } to { transform: scale(1); } }
+@keyframes wink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes glow { 30% { box-shadow: 0 0 0 7px var(--primary); } to { box-shadow: 0 0 0 0 transparent; } }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes blink { 50% { opacity: .15; } }
+@keyframes bob { 50% { transform: translateY(-7%); } }
+@keyframes hop { 50% { transform: translateY(-22%); } }
+@keyframes squash { 30% { transform: scale(1.16, .8); } 60% { transform: scale(.94, 1.08); } 80% { transform: scale(1.03, .97); } }
+@keyframes yawn { 40%, 60% { transform: scale(.96, 1.07); } }
+@keyframes bubble { 0%, 100% { transform: scale(.5); } 50% { transform: scale(1.5); } }
+@keyframes zz { 0% { opacity: 0; transform: translate(0, 4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -6px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
